@@ -36,10 +36,18 @@ pip install -r requirements.txt
 python scripts/generate_data.py
 ```
 
+## Анализ
+
+Анализ в ноутбуке `ux_analysis.ipynb`: можно ли проверять интерфейс на себе, где дети ошибаются (тепловая карта кликов), стала ли версия B лучше, оценка удобства по SUS и стоимость исправления проблем. Графики сохраняются в папку `images/`.
+
+```bash
+jupyter notebook ux_analysis.ipynb
+```
+
 ## Этапы
 
 - [x] Согласование темы
 - [x] Генерация данных
-- [ ] Анализ данных (numpy, pandas, matplotlib)
+- [x] Анализ данных (numpy, pandas, matplotlib)
 - [ ] Приложение на Flask
 - [ ] Защита
