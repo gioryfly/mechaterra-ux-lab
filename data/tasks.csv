@@ -1,0 +1,7 @@
+﻿task_id,screen,text,optimal_clicks,target_path,time_limit_s
+T1,editor,Прикрепи мотор к раме,3,tab_parts > btn_motor > frame,90
+T2,editor,Запусти испытание робота,1,btn_test,60
+T3,blocks,Добавь блок «повторять» в программу,3,cat_control > blk_repeat > workspace,90
+T4,blocks,Запусти программу,1,btn_run,60
+T5,menu,Начни первую миссию,2,btn_play > mission1,60
+T6,menu,Открой гараж,1,btn_garage,60

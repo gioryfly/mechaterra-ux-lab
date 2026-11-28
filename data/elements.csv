@@ -1,0 +1,45 @@
+﻿element_id,screen_id,key,title,x,y,w,h
+S1_tab_parts,S1,tab_parts,Вкладка «Детали»,20,80,140,50
+S1_btn_motor,S1,btn_motor,Мотор,40,200,60,60
+S1_btn_wheel,S1,btn_wheel,Колесо,40,280,60,60
+S1_btn_gear,S1,btn_gear,Шестерня (иконка),40,360,60,60
+S1_frame,S1,frame,Рама на сцене,500,250,300,200
+S1_btn_rotate,S1,btn_rotate,Повернуть,900,600,80,80
+S1_btn_test,S1,btn_test,Испытать,1150,640,110,60
+S1_btn_menu,S1,btn_menu,Меню,20,20,50,40
+S2_tab_parts,S2,tab_parts,Вкладка «Детали»,20,80,200,60
+S2_btn_motor,S2,btn_motor,Мотор,30,190,180,70
+S2_btn_wheel,S2,btn_wheel,Колесо,30,270,180,70
+S2_btn_gear,S2,btn_gear,Шестерня,30,350,180,70
+S2_frame,S2,frame,Рама на сцене,500,250,300,200
+S2_btn_rotate,S2,btn_rotate,Повернуть,900,600,80,80
+S2_btn_test,S2,btn_test,Испытать,1060,620,200,80
+S2_btn_menu,S2,btn_menu,Меню,20,20,60,50
+S3_cat_control,S3,cat_control,Категория «Управление»,10,100,120,40
+S3_cat_motion,S3,cat_motion,Категория «Движение»,10,150,120,40
+S3_blk_repeat,S3,blk_repeat,Блок «повторять»,150,120,160,40
+S3_blk_move,S3,blk_move,Блок «ехать вперёд»,150,180,160,40
+S3_workspace,S3,workspace,Рабочая область,400,100,600,500
+S3_btn_run,S3,btn_run,Запуск (флажок),1200,20,50,50
+S3_btn_stop,S3,btn_stop,Стоп,1140,20,50,50
+S3_btn_trash,S3,btn_trash,Корзина,1200,650,60,60
+S4_cat_control,S4,cat_control,Категория «Управление»,10,100,180,60
+S4_cat_motion,S4,cat_motion,Категория «Движение»,10,170,180,60
+S4_blk_repeat,S4,blk_repeat,Блок «повторять»,210,110,180,50
+S4_blk_move,S4,blk_move,Блок «ехать вперёд»,210,180,180,50
+S4_workspace,S4,workspace,Рабочая область,420,100,600,500
+S4_btn_run,S4,btn_run,Запустить,1050,20,200,70
+S4_btn_stop,S4,btn_stop,Стоп,900,20,120,70
+S4_btn_trash,S4,btn_trash,Корзина,1200,650,60,60
+S5_btn_play,S5,btn_play,Играть,540,300,200,80
+S5_btn_shop,S5,btn_shop,Магазин,540,400,200,80
+S5_btn_garage,S5,btn_garage,Гараж (иконка),1100,620,80,80
+S5_btn_settings,S5,btn_settings,Настройки,1200,20,60,60
+S5_mission1,S5,mission1,Миссия 1,200,250,250,200
+S5_mission2,S5,mission2,Миссия 2,500,250,250,200
+S6_btn_play,S6,btn_play,Играть,540,260,200,80
+S6_btn_garage,S6,btn_garage,Гараж,540,360,200,80
+S6_btn_shop,S6,btn_shop,Магазин,540,460,200,80
+S6_btn_settings,S6,btn_settings,Настройки,1200,20,60,60
+S6_mission1,S6,mission1,Миссия 1,200,250,250,200
+S6_mission2,S6,mission2,Миссия 2,500,250,250,200
