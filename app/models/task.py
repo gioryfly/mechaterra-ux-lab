@@ -18,6 +18,11 @@ class Task(Base):
         """Путь кликов списком: ['tab_parts', 'btn_motor', 'frame']."""
         return self.target_path.split(' > ')
 
+    @property
+    def number(self):
+        """Номер задания: у T12 это 12. Нужен, чтобы T10 шло после T9."""
+        return int(self.id[1:])
+
     def __len__(self):
         return len(self.steps)
 

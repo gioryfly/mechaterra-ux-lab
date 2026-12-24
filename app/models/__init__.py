@@ -1,5 +1,5 @@
 # Импортируем все модели, чтобы SQLAlchemy знал о каждой таблице.
-from .db_session import Base, Session, engine
+from .db_session import Base, Session
 from .screen import Element, Screen
 from .task import Task
 from .tester import Tester
