@@ -40,10 +40,11 @@ class HeatmapBuilder:
         if path.exists():
             ax.imshow(imread(path), extent=[0, width, height, 0])
 
-        # Пустые клетки делаем прозрачными, чтобы был виден макет.
-        heat = np.where(self.__heat == 0, np.nan, self.__heat)
-        image = ax.imshow(heat, extent=[0, width, height, 0], cmap='autumn_r', alpha=0.75,
-                          vmin=0, vmax=max(max_clicks, 1))
+        # Пустые клетки прозрачные, а чем больше кликов, тем клетка плотнее.
+        max_clicks = max(max_clicks, 1)
+        alpha = np.where(self.__heat == 0, 0, 0.3 + 0.6 * self.__heat / max_clicks)
+        image = ax.imshow(self.__heat, extent=[0, width, height, 0], cmap='autumn_r',
+                          alpha=alpha, vmin=0, vmax=max_clicks)
 
         for element in self.screen.elements:
             ax.add_patch(Rectangle((element.x, element.y), element.w, element.h,
