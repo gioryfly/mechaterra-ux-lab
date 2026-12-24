@@ -56,3 +56,9 @@ h2, .h3, .h4 { font-weight: 700; }
     .site-header .brand { flex-basis: 100%; }
     .site-header nav { row-gap: 0 !important; }
 }
+
+.screen-link { display: block; color: var(--ink); text-decoration: none; }
+.screen-link span { display: block; margin-top: .5rem; }
+.screen-link:hover span { text-decoration: underline; }
+.area { position: absolute; border: 2px solid #ffc069; border-radius: 4px; pointer-events: none; }
+.new-area { border-color: #fff; background: rgba(255, 255, 255, .25); }

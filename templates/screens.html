@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}Макеты{% endblock %}
+{% block content %}
+<h1>Макеты экранов</h1>
+<div class="row g-4 mb-5">
+{% for screen in screens %}
+<div class="col-sm-6 col-lg-4">
+<a class="screen-link" href="/screens/{{ screen.id }}">
+<img class="mockup" src="{{ screen.image }}" alt="">
+<span>{{ screen }}</span>
+</a>
+</div>
+{% endfor %}
+</div>
+
+<div class="narrow">
+<h2 class="h4">Добавить свой макет</h2>
+<p>Чтобы сравнить две версии, загрузи обе картинки с одним и тем же названием экрана.</p>
+<form method="post" action="/screens" enctype="multipart/form-data">
+<label class="form-label" for="title">Название экрана</label>
+<input class="form-control mb-3" id="title" name="title" maxlength="60" required>
+<label class="form-label" for="version">Версия</label>
+<select class="form-select mb-3" id="version" name="version"><option>A</option><option>B</option></select>
+<label class="form-label" for="image">Картинка PNG или JPG, до 5 МБ</label>
+<input class="form-control mb-3" id="image" name="image" type="file" accept="image/png,image/jpeg" required>
+<label class="form-label" for="code">Код команды</label>
+<input class="form-control mb-3" id="code" name="code" type="password" required>
+<button class="btn btn-main" type="submit">Загрузить макет</button>
+</form>
+</div>
+{% endblock %}

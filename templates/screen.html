@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block title %}{{ screen }}{% endblock %}
+{% block content %}
+<p><a href="/screens">Все макеты</a></p>
+<h1>{{ screen }}</h1>
+{% if is_own %}<p id="help">Чтобы отметить элемент, нажми на макете два его противоположных угла.</p>{% endif %}
+
+<div class="stage" id="stage" data-width="{{ screen.width }}" data-height="{{ screen.height }}">
+<img class="mockup" id="screen" src="{{ screen.image }}" alt="Макет экрана" draggable="false">
+{% for element in screen.elements %}
+<div class="area" title="{{ element.title }}" style="left: {{ element.x / screen.width * 100 }}%; top: {{ element.y / screen.height * 100 }}%; width: {{ element.w / screen.width * 100 }}%; height: {{ element.h / screen.height * 100 }}%"></div>
+{% endfor %}
+<div class="area new-area" id="new-area" hidden></div>
+</div>
+
+<div class="row g-4 mt-1">
+<div class="col-lg-6">
+<h2 class="h4">Элементы</h2>
+<p>{% for element in screen.elements %}{{ element.title }}{% if not loop.last %}, {% endif %}{% else %}Пока ни одного.{% endfor %}</p>
+{% if is_own %}
+<form method="post" action="/screens/{{ screen.id }}/elements" id="element-form">
+<input type="hidden" name="x1"><input type="hidden" name="y1"><input type="hidden" name="x2"><input type="hidden" name="y2">
+<label class="form-label" for="title">Название элемента</label>
+<input class="form-control mb-3" id="title" name="title" maxlength="40" required>
+<label class="form-label" for="code1">Код команды</label>
+<input class="form-control mb-3" id="code1" name="code" type="password" required>
+<button class="btn btn-main" id="save-element" type="submit" disabled>Добавить элемент</button>
+</form>
+{% endif %}
+</div>
+
+<div class="col-lg-6">
+<h2 class="h4">Задания</h2>
+<ul>{% for task in tasks %}<li>{{ task.text }} ({{ task.time_limit_s }} с){% if not screen.supports(task) %}. Не хватает элементов на этом макете{% endif %}</li>{% else %}<li>Пока ни одного.</li>{% endfor %}</ul>
+{% if versions == 1 %}<p class="note">Есть только версия {{ screen.version }}, поэтому задания увидит лишь половина тестеров. Загрузи вторую версию и отметь на ней элементы с теми же названиями.</p>{% endif %}
+{% if is_own and screen.elements %}
+<form method="post" action="/screens/{{ screen.id }}/tasks">
+<label class="form-label" for="text">Текст задания</label>
+<input class="form-control mb-3" id="text" name="text" maxlength="120" required>
+{% for number in range(1, 4) %}
+<label class="form-label" for="step{{ number }}">Клик {{ number }}{% if number > 1 %}, если нужен{% endif %}</label>
+<select class="form-select mb-3" id="step{{ number }}" name="step{{ number }}" {% if number == 1 %}required{% endif %}>
+{% if number > 1 %}<option value="">Не нужен</option>{% endif %}
+{% for element in screen.elements %}<option value="{{ element.key }}">{{ element.title }}</option>{% endfor %}
+</select>
+{% endfor %}
+<label class="form-label" for="limit">Время, секунд</label>
+<input class="form-control mb-3" id="limit" name="time_limit_s" type="number" min="10" max="300" value="60" required>
+<label class="form-label" for="code2">Код команды</label>
+<input class="form-control mb-3" id="code2" name="code" type="password" required>
+<button class="btn btn-main" type="submit">Добавить задание</button>
+</form>
+{% endif %}
+</div>
+</div>
+
+{% if is_own %}
+<details class="mt-5">
+<summary>Удалить макет</summary>
+<form class="narrow mt-3" method="post" action="/screens/{{ screen.id }}/delete">
+<p>Вместе с макетом удалятся его элементы и прохождения. Вернуть их нельзя.</p>
+<label class="form-label" for="code3">Код команды</label>
+<input class="form-control mb-3" id="code3" name="code" type="password" required>
+<button class="btn btn-outline-danger" type="submit">Удалить навсегда</button>
+</form>
+</details>
+{% endif %}
+{% endblock %}
+{% block scripts %}{% if is_own %}<script src="{{ url_for('static', path='/js/screen.js') }}"></script>{% endif %}{% endblock %}
