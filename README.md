@@ -49,5 +49,5 @@ jupyter notebook ux_analysis.ipynb
 - [x] Согласование темы
 - [x] Генерация данных
 - [x] Анализ данных (numpy, pandas, matplotlib)
-- [ ] Приложение на Flask
+- [ ] Приложение на FastAPI
 - [ ] Защита
