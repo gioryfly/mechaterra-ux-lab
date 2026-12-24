@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}Результаты{% endblock %}
+{% block content %}
+<h1>Версия A или версия B?</h1>
+
+<form class="filters" method="get" action="/results">
+<label>Данные
+<select class="form-select" name="source">
+<option value="синтетика" {% if source == 'синтетика' %}selected{% endif %}>Синтетические</option>
+<option value="сайт" {% if source == 'сайт' %}selected{% endif %}>Прохождения с сайта</option>
+</select></label>
+<label>Кто проходил
+<select class="form-select" name="group">
+<option value="школьник" {% if group == 'школьник' %}selected{% endif %}>Школьники</option>
+<option value="взрослый" {% if group == 'взрослый' %}selected{% endif %}>Взрослые</option>
+</select></label>
+<label>Задание для тепловой карты
+<select class="form-select" name="task_id">
+{% for task in tasks %}<option value="{{ task.id }}" {% if task.id == task_id %}selected{% endif %}>{{ task.text }}</option>{% endfor %}
+</select></label>
+<button class="btn btn-main" type="submit">Показать</button>
+</form>
+
+{% if sessions == 0 %}
+<p>Таких прохождений пока нет. <a href="/test">Пройди тест</a>, и здесь появятся первые цифры.</p>
+{% else %}
+<p class="note">Тестеров: {{ testers }}, прохождений заданий: {{ sessions }}.{% if source == 'синтетика' %} Данные созданы скриптом, это не настоящие дети и взрослые.{% endif %}</p>
+
+<div class="table-responsive">
+<table class="table results">
+<thead><tr><th>Показатель</th><th>Версия A</th><th>Версия B</th></tr></thead>
+<tbody>
+{% for row in rows %}
+<tr><td>{{ row.title }}</td>
+<td {% if row.winner == 'A' %}class="winner"{% endif %}>{{ row.a }}</td>
+<td {% if row.winner == 'B' %}class="winner"{% endif %}>{{ row.b }}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+<p>Лучшее значение выделено.
+{% if interval is none %}
+Тестеров пока мало, поэтому разница может быть случайной.
+{% elif interval[0] > 0 %}
+Успех в версии B выше на {{ interval[0] }}–{{ interval[1] }} п.п. (95% интервал), разница вряд ли случайна.
+{% elif interval[1] < 0 %}
+Успех в версии B ниже на {{ -interval[1] }}–{{ -interval[0] }} п.п. (95% интервал), разница вряд ли случайна.
+{% else %}
+Интервал разницы в успехе от {{ interval[0] }} до {{ interval[1] }} п.п. включает ноль: уверенно выбрать версию нельзя.
+{% endif %}</p>
+
+<h2 class="h4 mt-5">Какие задания выполняют</h2>
+<img class="chart" src="/results/success.png?group={{ group }}&source={{ source }}" alt="Доля выполненных заданий по версиям">
+<ul class="task-list">{% for task in tasks %}<li><b>{{ task.id }}</b> {{ task.text }}</li>{% endfor %}</ul>
+
+<h2 class="h4 mt-5">Куда нажимали</h2>
+<p>Чем краснее клетка, тем больше кликов. Шкала у версий общая.</p>
+<img class="chart" src="/results/heatmap.png?task_id={{ task_id }}&group={{ group }}&source={{ source }}" alt="Тепловые карты кликов по версиям">
+{% endif %}
+{% endblock %}

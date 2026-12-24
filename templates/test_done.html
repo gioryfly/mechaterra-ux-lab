@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Спасибо!{% endblock %}
+{% block content %}
+<h1>Спасибо, тест пройден</h1>
+<p>Тебе досталась версия {{ tester.version }}. Выполнено заданий: {{ success }} из {{ sessions | length }}, ошибок: {{ errors }}, общее время: {{ time }} с. Твоя оценка удобства: {{ tester.sus.score | round | int }} из 100.</p>
+<div class="table-responsive">
+<table class="table">
+<thead><tr><th>Задание</th><th>Итог</th><th>Время, с</th><th>Ошибок</th></tr></thead>
+<tbody>
+{% for session in sessions %}
+<tr><td>{{ session.task.text }}</td><td>{% if session.success %}Выполнено{% elif session.gave_up %}Сдался{% else %}Не хватило времени{% endif %}</td><td>{{ session.time_s }}</td><td>{{ session.errors }}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+<a class="btn btn-main" href="/results?source=сайт&group={{ tester.group }}">Результаты прохождений с сайта</a>
+{% endblock %}

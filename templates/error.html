@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block title %}Ошибка {{ code }}{% endblock %}
+{% block content %}
+<h1>Ошибка {{ code }}</h1>
+<p>{% if detail == 'Not Found' %}Такой страницы нет.{% else %}{{ detail }}{% endif %}</p>
+<a class="btn btn-main" href="/">На главную</a>
+{% endblock %}

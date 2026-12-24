@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Пройти тест{% endblock %}
+{% block content %}
+<div class="narrow">
+<h1>Пройти тест</h1>
+<p>Будет несколько коротких заданий и 10 вопросов. Проверяем не тебя, а экран: если что-то непонятно, значит, его нужно исправить.</p>
+<form method="post" action="/test">
+<label class="form-label" for="age">Возраст</label>
+<input class="form-control mb-3" id="age" name="age" type="number" min="7" max="99" required>
+<label class="form-label" for="coding">Опыт программирования</label>
+<select class="form-select mb-3" id="coding" name="coding_experience">
+<option value="нет">Нет</option>
+<option value="Scratch">Scratch или другие блоки</option>
+<option value="текстовый язык">Python или другой текстовый язык</option>
+</select>
+<label class="form-label" for="device">Устройство</label>
+<select class="form-select mb-3" id="device" name="device">
+<option value="компьютер">Компьютер</option>
+<option value="телефон">Телефон</option>
+<option value="планшет">Планшет</option>
+</select>
+<p class="note">Имя не спрашиваем. Сохраняем только эти ответы, клики и время.</p>
+<button class="btn btn-main btn-lg" type="submit">Начать</button>
+</form>
+</div>
+{% endblock %}
