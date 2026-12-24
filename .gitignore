@@ -5,6 +5,9 @@ venv/
 .env
 .vscode/
 .idea/
+.ipynb_checkpoints/
 data/cache/
 *.db
+static/uploads/*
+!static/uploads/.gitkeep
 .DS_Store

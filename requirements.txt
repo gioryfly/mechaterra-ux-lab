@@ -1,4 +1,10 @@
+fastapi>=0.115,<1
+pydantic>=2,<3
+uvicorn>=0.30,<1
+jinja2>=3.1,<4
+python-multipart>=0.0.18,<1
+SQLAlchemy>=2.0,<3
 numpy
 pandas
 matplotlib
-jupyter
+httpx>=0.27,<1
