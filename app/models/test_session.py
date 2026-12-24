@@ -5,9 +5,8 @@ from .db_session import Base
 
 
 class TestSession(Base):
-    """Прохождение одного задания одним тестером."""
     __tablename__ = 'sessions'
-    __test__ = False    # это модель, а не класс с тестами
+    __test__ = False    # это не тест
 
     id = Column(String, primary_key=True)
     tester_id = Column(String, ForeignKey('testers.id'), nullable=False)
@@ -29,11 +28,9 @@ class TestSession(Base):
 
     @property
     def step(self):
-        """Сколько шагов задания уже выполнено."""
         return len([click for click in self.clicks if click.is_correct])
 
     def add_click(self, x, y, t_ms):
-        """Записывает клик и проверяет, попал ли он в нужный элемент."""
         if self.finished:
             raise ValueError('Задание уже завершено')
 
@@ -58,6 +55,11 @@ class TestSession(Base):
             self.finish(t_ms, success=True)
         return is_correct
 
+    def is_early(self, x, y):
+        # нужный элемент, но рано
+        element = self.screen.find_element(x, y)
+        return element is not None and element.key in self.task.steps[self.step + 1:]
+
     def finish(self, t_ms, success, gave_up=False):
         if self.finished:
             raise ValueError('Задание уже завершено')
@@ -67,14 +69,11 @@ class TestSession(Base):
         self.time_s = round(min(t_ms / 1000, self.task.time_limit_s), 1)
 
     def get_hint(self):
-        """Подсказывает следующий элемент и запоминает, что подсказка была."""
         self.hints_used = 1
-        element = self.screen.get_element(self.task.steps[self.step])
-        return f'Ищи элемент: {element.title}'
+        return self.screen.get_element(self.task.steps[self.step])
 
 
 class ClickEvent(Base):
-    """Один клик по макету."""
     __tablename__ = 'clicks'
 
     id = Column(Integer, primary_key=True)

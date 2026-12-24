@@ -1,24 +1,39 @@
 {% extends 'base.html' %}
 {% block title %}Задание {{ number }} из {{ total }}{% endblock %}
 {% block content %}
-<div class="task-bar">
-<div>
-<div class="note">Задание {{ number }} из {{ total }}. {{ screen.title }}</div>
-<h1 class="h3 mb-0">{{ task.text }}</h1>
+<section class="task-card">
+<div class="task-number">{{ number }}<small>из {{ total }}</small></div>
+<div class="task-main">
+<div class="note">{{ screen.title }}</div>
+<h1 class="h3">{{ task.text }}</h1>
+<ol class="steps" id="steps">
+{% for step in task.steps %}<li>{{ loop.index }}</li>{% endfor %}
+</ol>
 </div>
 <div class="task-tools" id="tools" hidden>
-<span id="step">Шаг 1 из {{ task | length }}</span>
 <span id="timer">{{ task.time_limit_s }} с</span>
 <button class="btn btn-line" id="hint" type="button" hidden>Подсказка</button>
 <button class="btn btn-line" id="give-up" type="button">Сдаюсь</button>
 </div>
+</section>
+
+{% if number == 1 %}
+<section class="guide" id="guide">
+<div class="demo" aria-hidden="true">
+<span class="demo-part">деталь</span><span class="demo-place">место</span><span class="demo-cursor"></span>
 </div>
+<ul>
+<li>Макет ниже – это картинка экрана игры. Нажимай прямо на неё.</li>
+<li>Перетаскивать ничего не нужно: нажми на деталь, потом на место для неё.</li>
+<li>Кружки в задании показывают, сколько верных нажатий понадобится.</li>
+</ul>
+</section>
+{% endif %}
 
 <p id="message" class="message" role="status">Прочитай задание и нажми «Начать». На него есть {{ task.time_limit_s }} секунд.</p>
 
 <div class="stage" id="stage" data-tester="{{ tester.id }}" data-task="{{ task.id }}"
-     data-steps="{{ task | length }}" data-limit="{{ task.time_limit_s }}"
-     data-width="{{ screen.width }}" data-height="{{ screen.height }}">
+     data-limit="{{ task.time_limit_s }}" data-width="{{ screen.width }}" data-height="{{ screen.height }}">
 <img class="mockup" id="screen" src="{{ screen.image }}" alt="Макет экрана «{{ screen.title }}»" draggable="false">
 <div class="cover" id="cover"><button class="btn btn-main btn-lg" id="start" type="button">Начать</button></div>
 </div>

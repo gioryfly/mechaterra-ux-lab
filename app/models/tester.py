@@ -5,7 +5,6 @@ from .db_session import Base
 
 
 class Tester(Base):
-    """Участник теста. Имя не храним: для анализа оно не нужно."""
     __tablename__ = 'testers'
 
     id = Column(String, primary_key=True)
@@ -13,7 +12,7 @@ class Tester(Base):
     age = Column(Integer, nullable=False)
     coding_experience = Column(String, nullable=False)
     device = Column(String, nullable=False)
-    version = Column(String, nullable=False)            # какую версию экранов видит
+    version = Column(String, nullable=False)            # A или B
     source = Column(String, nullable=False)             # синтетика или сайт
 
     sessions = relationship('TestSession', back_populates='tester')

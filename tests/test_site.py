@@ -19,7 +19,6 @@ class TestSite(unittest.TestCase):
         self.client = TestClient(app)
 
     def start_test(self):
-        """Создаёт тестера и возвращает его id."""
         response = self.client.post('/test', data={
             'age': 13, 'coding_experience': 'Scratch', 'device': 'компьютер',
         })
@@ -49,13 +48,21 @@ class TestSite(unittest.TestCase):
         self.assertEqual(self.client.get('/test/P001').status_code, 404)
 
     def test_correct_click_finishes_task(self):
-        url = self.start_task(self.start_test(), 'T4')      # «Запусти программу», один шаг
+        url = self.start_task(self.start_test(), 'T4')
         wrong = self.client.post(f'{url}/clicks', json={'x': 5, 'y': 700, 't_ms': 500}).json()
         self.assertFalse(wrong['is_correct'])
-        # Кнопка запуска в версиях A и B перекрывается в этой точке.
+        # здесь кнопка есть и в A, и в B
         right = self.client.post(f'{url}/clicks', json={'x': 1210, 'y': 50, 't_ms': 900}).json()
         self.assertTrue(right['finished'])
         self.assertTrue(right['success'])
+
+    def test_early_click_and_hint(self):
+        url = self.start_task(self.start_test(), 'T5')
+        click = self.client.post(f'{url}/clicks', json={'x': 210, 'y': 270, 't_ms': 500}).json()
+        self.assertFalse(click['is_correct'])
+        self.assertTrue(click['is_early'])
+        self.assertIsNone(click['box'])
+        self.assertEqual(self.client.post(f'{url}/hint').json()['title'], 'Играть')
 
     def test_click_after_finish(self):
         url = self.start_task(self.start_test(), 'T1')
@@ -101,7 +108,7 @@ class TestScreens(unittest.TestCase):
         response = self.add_screen()
         self.assertEqual(response.status_code, 200)
         url = response.url.path
-        self.assertEqual(self.add_screen().status_code, 409)    # такая версия уже есть
+        self.assertEqual(self.add_screen().status_code, 409)
 
         response = self.client.post(f'{url}/elements', data={
             'title': 'Купить', 'x1': 90, 'y1': 60, 'x2': 10, 'y2': 20, 'code': 'test-code',

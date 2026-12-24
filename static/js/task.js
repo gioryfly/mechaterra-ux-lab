@@ -1,18 +1,19 @@
-// Отправляет клики по макету на сервер. Правильность клика проверяет Python.
+// клики по макету, правильность проверяет сервер
 
 const stage = document.getElementById('stage');
+const picture = document.getElementById('screen');
 const message = document.getElementById('message');
+const steps = document.getElementById('steps').children;
 const limit = Number(stage.dataset.limit) * 1000;
 
-let sessionId = null;   // id прохождения, его выдаёт сервер
+let sessionId = null;
 let startTime = 0;
 let errors = 0;
 let finished = false;
 let timerId = null;
-let clicks = [];        // клики, которые ещё не отправлены
+let clicks = [];        // ещё не отправленные
 let sending = false;
 
-// Отправляет JSON на сервер и возвращает ответ
 async function post(url, data) {
     const response = await fetch(url, {
         method: 'POST',
@@ -25,23 +26,37 @@ async function post(url, data) {
     return response.json();
 }
 
-// Сколько миллисекунд прошло с начала задания
 function getTime() {
     return Math.round(performance.now() - startTime);
+}
+
+// type: good, bad или пусто
+function showMessage(text, type) {
+    message.textContent = text;
+    message.className = 'message ' + type;
+}
+
+function showStep(number) {
+    for (let i = 0; i < steps.length; i++) {
+        steps[i].className = i < number ? 'done' : '';
+        if (i === number) {
+            steps[i].className = 'current';
+        }
+        steps[i].textContent = i < number ? '✓' : i + 1;
+    }
 }
 
 function showError() {
     finished = true;
     clearInterval(timerId);
-    message.textContent = 'Нет связи с сервером. Обнови страницу, чтобы начать задание заново.';
+    showMessage('Нет связи с сервером. Обнови страницу, чтобы начать задание заново.', 'bad');
 }
 
-function endTask(text) {
+function endTask(text, type) {
     finished = true;
     clearInterval(timerId);
-    message.textContent = text;
-    // Следующее задание выбирает сервер
-    setTimeout(() => location.reload(), 1200);
+    showMessage(text, type);
+    setTimeout(() => location.reload(), 1500);
 }
 
 async function start() {
@@ -57,38 +72,53 @@ async function start() {
         return;
     }
     document.getElementById('cover').hidden = true;
+    document.getElementById('guide')?.remove();
     document.getElementById('tools').hidden = false;
-    message.textContent = 'Нажимай на макет так, как нажимал бы в игре.';
+    showMessage('Нажимай на макет так, как нажимал бы в игре.', '');
+    showStep(0);
     startTime = performance.now();
     timerId = setInterval(updateTimer, 200);
 }
 
 function updateTimer() {
     const left = Math.max(0, limit - getTime());
-    document.getElementById('timer').textContent = Math.ceil(left / 1000) + ' с';
+    const timer = document.getElementById('timer');
+    timer.textContent = Math.ceil(left / 1000) + ' с';
+    timer.classList.toggle('hurry', left < 10000);
     if (left === 0) {
         finish(false);
     }
 }
 
-// Переводит место клика на странице в координаты макета
+// место клика в координатах макета
 function getPoint(event) {
-    const box = document.getElementById('screen').getBoundingClientRect();
+    const box = picture.getBoundingClientRect();
     return {
         x: Math.round((event.clientX - box.left) / box.width * stage.dataset.width),
         y: Math.round((event.clientY - box.top) / box.height * stage.dataset.height),
-        left: (event.clientX - box.left) / box.width * 100,
-        top: (event.clientY - box.top) / box.height * 100,
     };
 }
 
-function showDot(point) {
-    const dot = document.createElement('div');
-    dot.className = 'dot';
-    dot.style.left = point.left + '%';
-    dot.style.top = point.top + '%';
-    stage.append(dot);
-    setTimeout(() => dot.remove(), 500);
+// проценты, чтобы метка не съезжала на телефоне
+function addMark(className, box) {
+    const mark = document.createElement('div');
+    mark.className = className;
+    mark.style.left = box.x / stage.dataset.width * 100 + '%';
+    mark.style.top = box.y / stage.dataset.height * 100 + '%';
+    if (box.w) {
+        mark.style.width = box.w / stage.dataset.width * 100 + '%';
+        mark.style.height = box.h / stage.dataset.height * 100 + '%';
+    }
+    stage.append(mark);
+    return mark;
+}
+
+function showMiss(click) {
+    const dot = addMark('dot', {x: click.x, y: click.y});
+    setTimeout(() => dot.remove(), 900);
+    picture.classList.remove('shake');
+    void picture.offsetWidth;       // перезапуск анимации
+    picture.classList.add('shake');
 }
 
 function onClick(event) {
@@ -96,12 +126,11 @@ function onClick(event) {
         return;
     }
     const point = getPoint(event);
-    showDot(point);
     clicks.push({x: point.x, y: point.y, t_ms: getTime()});
     sendClicks();
 }
 
-// Отправляет клики по одному, чтобы сервер получил их в правильном порядке
+// по одному, чтобы не сбился порядок
 async function sendClicks() {
     if (sending) {
         return;
@@ -110,7 +139,8 @@ async function sendClicks() {
     try {
         while (clicks.length > 0 && !finished) {
             const click = clicks.shift();
-            showResult(await post('/api/sessions/' + sessionId + '/clicks', click));
+            const result = await post('/api/sessions/' + sessionId + '/clicks', click);
+            showResult(click, result);
         }
     } catch (error) {
         if (!finished) {
@@ -120,19 +150,24 @@ async function sendClicks() {
     sending = false;
 }
 
-function showResult(result) {
+function showResult(click, result) {
     if (finished) {
         return;
     }
+    if (result.is_correct) {
+        document.querySelectorAll('.hint-area').forEach((area) => area.remove());
+        addMark('done-area', result.box);
+        showStep(result.step);
+    }
+
     if (result.finished) {
-        endTask(result.success ? 'Готово!' : 'Время вышло. Идём дальше.');
+        endTask(result.success ? 'Готово!' : 'Время вышло. Идём дальше.', result.success ? 'good' : 'bad');
     } else if (result.is_correct) {
-        message.textContent = 'Верно, теперь следующий шаг.';
-        document.getElementById('step').textContent =
-            'Шаг ' + (result.step + 1) + ' из ' + stage.dataset.steps;
+        showMessage('Верно! Что дальше?', 'good');
     } else {
         errors += 1;
-        message.textContent = 'Не сюда, попробуй ещё.';
+        showMiss(click);
+        showMessage(result.is_early ? 'Это пригодится чуть позже. Сначала нужно другое.' : 'Не сюда, попробуй ещё.', 'bad');
         if (errors >= 3) {
             document.getElementById('hint').hidden = false;
         }
@@ -148,21 +183,25 @@ async function finish(gaveUp) {
     try {
         await post('/api/sessions/' + sessionId + '/finish', {t_ms: getTime(), gave_up: gaveUp});
     } catch (error) {
-        // Последний клик мог завершить задание раньше: страница обновится и покажет следующее
+        // задание уже завершено
     }
-    endTask(gaveUp ? 'Ничего страшного, идём дальше.' : 'Время вышло. Идём дальше.');
+    endTask(gaveUp ? 'Ничего страшного, идём дальше.' : 'Время вышло. Идём дальше.', '');
 }
 
 async function showHint() {
     try {
-        const data = await post('/api/sessions/' + sessionId + '/hint', {});
-        message.textContent = data.hint;
+        const hint = await post('/api/sessions/' + sessionId + '/hint', {});
+        document.querySelectorAll('.hint-area').forEach((area) => area.remove());
+        addMark('hint-area', hint.box);
+        showMessage('Нажми сюда: ' + hint.title, '');
     } catch (error) {
-        showError();
+        if (!finished) {
+            showError();
+        }
     }
 }
 
 document.getElementById('start').addEventListener('click', start);
-document.getElementById('screen').addEventListener('click', onClick);
+picture.addEventListener('click', onClick);
 document.getElementById('hint').addEventListener('click', showHint);
 document.getElementById('give-up').addEventListener('click', () => finish(true));

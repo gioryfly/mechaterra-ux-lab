@@ -2,7 +2,8 @@
 {% block title %}Спасибо!{% endblock %}
 {% block content %}
 <h1>Спасибо, тест пройден</h1>
-<p>Тебе досталась версия {{ tester.version }}. Выполнено заданий: {{ success }} из {{ sessions | length }}, ошибок: {{ errors }}, общее время: {{ time }} с. Твоя оценка удобства: {{ tester.sus.score | round | int }} из 100.</p>
+<p>Выполнено заданий: {{ success }} из {{ sessions | length }}, ошибок: {{ errors }}, общее время: {{ time }} с. Твоя оценка удобства: {{ tester.sus.score | round | int }} из 100.</p>
+<p>{% if tester.version == 'A' %}Тебе досталась версия A: это первые макеты, на них часто путаются. В версии B кнопки подписаны и стоят заметнее.{% else %}Тебе досталась версия B: в ней кнопки подписаны и стоят заметнее, чем в первой версии.{% endif %}</p>
 <div class="table-responsive">
 <table class="table">
 <thead><tr><th>Задание</th><th>Итог</th><th>Время, с</th><th>Ошибок</th></tr></thead>

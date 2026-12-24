@@ -1,4 +1,4 @@
-// Отмечает новый элемент на макете двумя кликами по углам.
+// новый элемент отмечаем двумя углами
 
 const stage = document.getElementById('stage');
 const picture = document.getElementById('screen');
@@ -6,7 +6,7 @@ const form = document.getElementById('element-form');
 const area = document.getElementById('new-area');
 const help = document.getElementById('help');
 
-let corner = null;      // первый угол, пока не выбран второй
+let corner = null;      // первый угол
 
 function getPoint(event) {
     const box = picture.getBoundingClientRect();

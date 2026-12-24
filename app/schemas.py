@@ -1,4 +1,3 @@
-"""Pydantic-модели: проверяют данные, которые приходят из браузера."""
 from pydantic import BaseModel, Field
 
 
@@ -13,8 +12,17 @@ class ClickIn(BaseModel):
     t_ms: int = Field(ge=0)
 
 
+class Box(BaseModel):
+    x: int
+    y: int
+    w: int
+    h: int
+
+
 class ClickOut(BaseModel):
     is_correct: bool
+    is_early: bool
+    box: Box | None
     step: int
     finished: bool
     success: bool

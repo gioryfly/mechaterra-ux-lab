@@ -82,7 +82,7 @@ class TestTester(unittest.TestCase):
 
 class TestClicksFromCsv(unittest.TestCase):
     def test_find_element_matches_csv(self):
-        """Сервис определяет элемент под кликом так же, как в готовых данных."""
+        # сверяем с готовыми данными
         screens = {row['screen_id']: Screen() for row in read_csv('screens')}
         for row in read_csv('elements'):
             screens[row['screen_id']].elements.append(Element(

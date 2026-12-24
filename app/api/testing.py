@@ -1,4 +1,3 @@
-"""Прохождение теста: анкета участника, задания, опрос SUS."""
 import datetime
 import secrets
 from typing import Literal
@@ -28,7 +27,7 @@ SUS_QUESTIONS = [
 
 
 def choose_version(db):
-    """Даёт новому тестеру версию, которую прошло меньше людей."""
+    # версия, которую прошло меньше людей
     versions = db.scalars(select(Tester.version).where(Tester.source == 'сайт')).all()
     if versions.count('A') <= versions.count('B'):
         return 'A'
@@ -36,7 +35,7 @@ def choose_version(db):
 
 
 def get_plan(db, tester):
-    """Список пар (задание, экран), которые доступны тестеру в его версии."""
+    # задания и экраны для версии тестера
     screens = {}
     for screen in db.scalars(select(Screen).where(Screen.version == tester.version)):
         screens[screen.name] = screen
@@ -62,7 +61,7 @@ def start_test(
     db=Depends(get_db),
 ):
     tester = Tester(
-        id=secrets.token_hex(8),    # случайный id нельзя угадать и открыть чужой тест
+        id=secrets.token_hex(8),    # чтобы не угадали чужой тест
         group=Tester.group_by_age(age), age=age, coding_experience=coding_experience,
         device=device, version=choose_version(db), source='сайт',
     )
@@ -73,7 +72,7 @@ def start_test(
 
 @router.get('/test/{tester_id}', response_class=HTMLResponse)
 def task_page(request: Request, tester=Depends(find_tester), db=Depends(get_db)):
-    """Показывает первое невыполненное задание."""
+    # первое невыполненное задание
     if tester.sus is not None:
         return RedirectResponse(f'/test/{tester.id}/done', status_code=303)
 
@@ -120,7 +119,7 @@ def done_page(request: Request, tester=Depends(find_tester)):
     })
 
 
-# ---------- API: сюда обращается JavaScript со страницы задания
+# API для task.js
 
 @router.post('/api/sessions', status_code=201)
 def create_session(data: SessionIn, db=Depends(get_db)):
@@ -129,7 +128,7 @@ def create_session(data: SessionIn, db=Depends(get_db)):
         if session.task_id == data.task_id:
             if session.finished:
                 raise HTTPException(409, 'Задание уже завершено')
-            db.delete(session)      # страницу обновили: попытка начинается заново
+            db.delete(session)      # страницу обновили
 
     for task, screen in get_plan(db, tester):
         if task.id == data.task_id:
@@ -149,20 +148,29 @@ def add_click(click: ClickIn, session=Depends(find_session), db=Depends(get_db))
         raise HTTPException(422, 'Клик за пределами экрана')
     is_correct = session.add_click(click.x, click.y, click.t_ms)
     db.commit()
-    return {'is_correct': is_correct, 'step': session.step,
-            'finished': session.finished, 'success': session.success}
+
+    box = None
+    if is_correct:
+        box = session.screen.find_element(click.x, click.y).box
+    return {
+        'is_correct': is_correct,
+        'is_early': not is_correct and session.is_early(click.x, click.y),
+        'box': box,
+        'step': session.step,
+        'finished': session.finished,
+        'success': session.success,
+    }
 
 
 @router.post('/api/sessions/{session_id}/hint')
 def get_hint(session=Depends(find_session), db=Depends(get_db)):
-    hint = session.get_hint()
+    element = session.get_hint()
     db.commit()
-    return {'hint': hint}
+    return {'title': element.title, 'box': element.box}
 
 
 @router.post('/api/sessions/{session_id}/finish')
 def finish_session(data: FinishIn, session=Depends(find_session), db=Depends(get_db)):
-    """Тестер сдался или закончилось время."""
     session.finish(data.t_ms, success=False, gave_up=data.gave_up)
     db.commit()
     return {'finished': True}
