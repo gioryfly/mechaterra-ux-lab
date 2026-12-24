@@ -3,7 +3,7 @@ import csv
 from pathlib import Path
 
 from app.models import (Base, ClickEvent, Element, Screen, Session, SusAnswer,
-                        Task, Tester, TestSession, engine)
+                        Task, Tester, TestSession)
 
 DATA = Path(__file__).resolve().parent.parent.parent / 'data'
 
@@ -67,8 +67,8 @@ def load_sessions(db):
 
 def create_database():
     """Создаёт таблицы и при первом запуске заполняет их данными из CSV."""
-    Base.metadata.create_all(engine)
     with Session() as db:
+        Base.metadata.create_all(db.get_bind())
         if db.query(Screen).count() > 0:
             return
         load_screens(db)
