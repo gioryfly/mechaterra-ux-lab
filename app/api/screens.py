@@ -1,4 +1,3 @@
-"""Раздел команды: свои макеты, элементы на них и задания."""
 import io
 import os
 import secrets
@@ -21,7 +20,6 @@ IMAGE_TYPES = {'image/png': 'png', 'image/jpeg': 'jpg'}
 
 
 def check_code(code: str = Form(default='')):
-    """Менять макеты может только тот, кто знает код команды."""
     team_code = os.environ.get('TEAM_CODE', '')
     if not team_code:
         raise HTTPException(403, 'Добавление закрыто: на сервере не задан TEAM_CODE')
@@ -37,17 +35,17 @@ def find_screen(screen_id: str, db=Depends(get_db)):
 
 
 def find_own_screen(screen=Depends(find_screen)):
-    """Готовые макеты менять нельзя: по ним посчитан анализ."""
+    # готовые макеты менять нельзя
     if not screen.image.startswith('/static/uploads/'):
         raise HTTPException(409, 'Готовые макеты Mechaterra менять нельзя')
     return screen
 
 
 def read_size(content, image_type):
-    """Проверяет, что файл действительно картинка, и возвращает её размер."""
+    # проверка, что это картинка
     try:
         height, width = imread(io.BytesIO(content), format=image_type).shape[:2]
-    except Exception:       # у разных форматов разные исключения
+    except Exception:
         raise HTTPException(400, 'Не получилось прочитать картинку')
     return width, height
 
@@ -76,7 +74,7 @@ def add_screen(
     if len(content) > MAX_SIZE:
         raise HTTPException(400, 'Картинка больше 5 МБ')
 
-    # Версии A и B одного экрана связывает общее название.
+    # A и B связаны общим названием
     other = db.scalars(select(Screen).where(Screen.title == title)).all()
     if version in [screen.version for screen in other]:
         raise HTTPException(409, f'Экран «{title}» в версии {version} уже есть')
@@ -109,7 +107,7 @@ def add_element(
     x1: int = Form(ge=0), y1: int = Form(ge=0), x2: int = Form(ge=0), y2: int = Form(ge=0),
     screen=Depends(find_own_screen), db=Depends(get_db),
 ):
-    # Название служит ключом, по нему элемент узнают в другой версии экрана.
+    # название должно совпадать в A и B
     title = title.replace('>', ' ').strip()
     if not title:
         raise HTTPException(400, 'Напиши название элемента')
@@ -150,7 +148,7 @@ def add_task(
 
 @router.post('/{screen_id}/delete', dependencies=[Depends(check_code)])
 def delete_screen(screen=Depends(find_own_screen), db=Depends(get_db)):
-    """Удаляет макет вместе с прохождениями, а задания удаляет с последней версией."""
+    # удаляем макет и его прохождения
     for session in db.scalars(select(TestSession).where(TestSession.screen_id == screen.id)):
         db.delete(session)
     db.flush()

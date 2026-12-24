@@ -1,8 +1,5 @@
-"""Метрики удобства. У всех один интерфейс, поэтому страница не проверяет их тип."""
-
-
 class Metric:
-    """Базовый класс. Наследник задаёт название и способ расчёта."""
+    # базовый класс, расчёт задают наследники
     title = ''
     unit = ''
     higher_is_better = True
@@ -11,7 +8,6 @@ class Metric:
         raise NotImplementedError('Метрика должна определить метод calculate')
 
     def compare(self, results):
-        """Считает метрику для версий A и B и определяет, какая лучше."""
         a = self.calculate(results.filter(version='A'))
         b = self.calculate(results.filter(version='B'))
         return {

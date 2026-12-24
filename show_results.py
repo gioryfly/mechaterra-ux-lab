@@ -1,4 +1,4 @@
-"""Проверка без сайта: загружает данные в базу и печатает сравнение версий."""
+# проверка расчётов без сайта
 from app.models import Session
 from app.services.loader import create_database
 from app.services.metrics import ALL_METRICS

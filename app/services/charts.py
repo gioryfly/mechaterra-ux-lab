@@ -1,29 +1,26 @@
-"""Графики для сайта. Возвращают готовую картинку PNG."""
 import io
 
 import numpy as np
-# На сайте несколько запросов идут одновременно, а plt хранит один общий график.
-# Поэтому создаём отдельный Figure для каждой картинки.
+# не plt, потому что запросов может быть несколько сразу
 from matplotlib.figure import Figure
 
 COLORS = {'A': '#c9772b', 'B': '#2f7f73'}
 
 
 def figure_to_png(fig):
-    buffer = io.BytesIO()       # «файл» в памяти вместо файла на диске
+    buffer = io.BytesIO()
     fig.savefig(buffer, format='png', dpi=130)
     return buffer.getvalue()
 
 
 def draw_success_chart(results, tasks):
-    """Доля выполненных заданий в версиях A и B."""
     fig = Figure(figsize=(9, 4), layout='constrained')
     ax = fig.subplots()
     x = np.arange(len(tasks))
 
     for version, shift in [('A', -0.2), ('B', 0.2)]:
         success = results.filter(version=version).sessions.groupby('task_id')['success'].mean() * 100
-        # NaN вместо нуля: «никто не проходил» и «никто не справился» это разное.
+        # NaN, если задание никто не проходил
         values = [success.get(task.id, np.nan) for task in tasks]
         bars = ax.bar(x + shift, values, width=0.38, label=f'Версия {version}', color=COLORS[version])
         ax.bar_label(bars, labels=['' if np.isnan(v) else f'{v:.0f}' for v in values], fontsize=9)
@@ -38,7 +35,6 @@ def draw_success_chart(results, tasks):
 
 
 def draw_heatmaps(builders):
-    """Тепловые карты версий рядом, с общей шкалой цвета."""
     fig = Figure(figsize=(7 * len(builders), 4.3), layout='constrained')
     axes = fig.subplots(1, len(builders), squeeze=False)[0]
     max_clicks = max(builder.get_max() for builder in builders)

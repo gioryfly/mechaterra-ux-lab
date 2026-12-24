@@ -1,4 +1,3 @@
-"""Загрузка таблиц из папки data/ в базу данных."""
 import csv
 from pathlib import Path
 
@@ -66,7 +65,7 @@ def load_sessions(db):
 
 
 def create_database():
-    """Создаёт таблицы и при первом запуске заполняет их данными из CSV."""
+    # при первом запуске заполняем базу из CSV
     with Session() as db:
         Base.metadata.create_all(db.get_bind())
         if db.query(Screen).count() > 0:

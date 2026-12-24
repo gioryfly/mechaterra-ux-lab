@@ -1,24 +1,10 @@
-"""
-Генерация данных для анализа сервиса юзабилити-тестов Mechaterra UX Lab.
-
-Создаёт в папке data/ (запуск из корня репозитория: python scripts/generate_data.py):
-  screens.csv    — экраны игры Mechaterra в двух версиях (A и B)
-  elements.csv   — элементы интерфейса на экранах с координатами
-  tasks.csv      — задания для тестеров и правильный путь кликов
-  testers.csv    — тестеры: 120 школьников 10–15 лет и 20 взрослых
-  sessions.csv   — результат каждого задания: успех, время, клики, ошибки
-  clicks.csv     — каждый клик: время, координаты, элемент, правильный или нет
-  sus.csv        — ответы на анкету SUS (10 вопросов, шкала 1–5)
-  ux_issues.csv  — найденные проблемы интерфейса и стоимость их исправления
-
-Все данные синтетические и генерируются с фиксированным seed, поэтому
-результат воспроизводим. Допущения:
-  - версия A — первый макет команды, версия B — исправленный макет;
-  - успех задания зависит от навыка тестера (возраст, опыт программирования,
-    игровые часы) и сложности экрана; у взрослых навык заметно выше;
-  - промахи чаще всего приходятся на похожие или соседние элементы;
-  - каждый школьник и взрослый проходит все 6 заданий на одной версии.
-"""
+# Синтетические данные для Mechaterra UX Lab, seed фиксированный
+# Запуск из корня: python scripts/generate_data.py
+#
+# Допущения:
+# A - первый макет, B - исправленный, задания в нём легче
+# успех зависит от возраста, опыта и сложности экрана, у взрослых навык выше
+# чаще всего промахиваются по похожим и соседним элементам
 
 from pathlib import Path
 
@@ -31,7 +17,7 @@ OUT.mkdir(exist_ok=True)
 
 W, H = 1280, 720
 
-# screen: (name, version) -> elements {id_suffix: (title, x, y, w, h)}
+# экран и версия -> элементы: название, x, y, w, h
 LAYOUT = {
     ("editor", "A"): {
         "tab_parts": ("Вкладка «Детали»", 20, 80, 140, 50),
@@ -92,7 +78,7 @@ LAYOUT = {
 }
 SCREEN_TITLES = {"editor": "Редактор роботов", "blocks": "Блочное программирование", "menu": "Главное меню"}
 
-# task: screen, text, path, distractors(version) with weights, difficulty by version, time limit
+# экран, текст, путь, куда промахиваются, сложность, время
 TASKS = [
     ("T1", "editor", "Прикрепи мотор к раме", ["tab_parts", "btn_motor", "frame"],
      {"A": {"btn_gear": 5, "btn_wheel": 2, "btn_rotate": 1}, "B": {"btn_wheel": 2, "btn_gear": 1, "btn_rotate": 1}},
@@ -119,7 +105,7 @@ def sigmoid(z):
     return 1 / (1 + np.exp(-z))
 
 
-# ---------- screens and elements
+# экраны и элементы
 screens, elements = [], []
 screen_id = {}
 for i, ((scr, ver), els) in enumerate(LAYOUT.items(), start=1):
@@ -136,7 +122,7 @@ tasks_df = pd.DataFrame([{"task_id": t, "screen": s, "text": txt, "optimal_click
                           "target_path": " > ".join(p), "time_limit_s": lim}
                          for t, s, txt, p, _, _, lim in TASKS])
 
-# ---------- testers
+# тестеры
 N_KIDS, N_ADULTS = 120, 20
 testers = []
 for i in range(N_KIDS):
@@ -180,7 +166,7 @@ def hit(els, px, py):
     return None
 
 
-# ---------- sessions and clicks
+# прохождения и клики
 sessions, clicks = [], []
 start = np.datetime64("2026-10-05")
 sid_counter = 0
@@ -248,7 +234,7 @@ for _, t in testers_df.iterrows():
 sessions_df = pd.DataFrame(sessions)
 clicks_df = pd.DataFrame(clicks)
 
-# ---------- SUS
+# анкета SUS
 sus = []
 base = {("школьник", "A"): 55, ("школьник", "B"): 73, ("взрослый", "A"): 80, ("взрослый", "B"): 85}
 for _, t in testers_df.iterrows():
@@ -261,7 +247,7 @@ for _, t in testers_df.iterrows():
     sus.append(row)
 sus_df = pd.DataFrame(sus)
 
-# ---------- UX issues
+# найденные проблемы
 issues_df = pd.DataFrame([
     ("I01", "editor", "A", "Иконку шестерни путают с мотором", 3, 1, 0, 1.5, 12),
     ("I02", "editor", "A", "Иконки деталей без подписей", 3, 1, 0, 1.0, 8),

@@ -23,7 +23,7 @@ app.include_router(screens_router)
 
 @app.exception_handler(StarletteHTTPException)
 async def handle_error(request, exc):
-    """Для API ошибка остаётся в JSON, для страниц показываем HTML."""
+    # для /api ошибка в JSON, для страниц HTML
     if request.url.path.startswith('/api'):
         return await http_exception_handler(request, exc)
     return templates.TemplateResponse(

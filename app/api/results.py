@@ -1,4 +1,3 @@
-"""Страница результатов: метрики, графики, тепловые карты."""
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Request

@@ -1,4 +1,3 @@
-"""Тепловая карта кликов."""
 from pathlib import Path
 
 import numpy as np
@@ -9,13 +8,11 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 
 
 class HeatmapBuilder:
-    """Считает клики по клеткам экрана и рисует их поверх макета."""
     ROWS = 18
     COLUMNS = 32
 
     def __init__(self, screen, clicks):
         self.screen = screen
-        # Скрытое поле: снаружи карту получают через методы.
         self.__heat = self.__count(clicks)
 
     def __count(self, clicks):
@@ -28,7 +25,7 @@ class HeatmapBuilder:
         return heat
 
     def get_max(self):
-        """Клики в самой горячей клетке. Нужны для общей шкалы двух версий."""
+        # для общей шкалы A и B
         return int(self.__heat.max())
 
     def get_total(self):
@@ -40,7 +37,7 @@ class HeatmapBuilder:
         if path.exists():
             ax.imshow(imread(path), extent=[0, width, height, 0])
 
-        # Пустые клетки прозрачные, а чем больше кликов, тем клетка плотнее.
+        # пустые клетки прозрачные
         max_clicks = max(max_clicks, 1)
         alpha = np.where(self.__heat == 0, 0, 0.3 + 0.6 * self.__heat / max_clicks)
         image = ax.imshow(self.__heat, extent=[0, width, height, 0], cmap='autumn_r',

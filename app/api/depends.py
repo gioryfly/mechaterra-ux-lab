@@ -1,4 +1,3 @@
-"""Функции, которые FastAPI вызывает перед обработчиком страницы."""
 from fastapi import Depends, HTTPException
 from fastapi.templating import Jinja2Templates
 
@@ -10,7 +9,6 @@ templates = Jinja2Templates(directory='templates')
 
 
 def get_db():
-    """Открывает сессию базы на время запроса и закрывает её после ответа."""
     db = Session()
     try:
         yield db
@@ -19,7 +17,6 @@ def get_db():
 
 
 def get_tasks(db):
-    """Все задания по порядку номеров."""
     return sorted(db.scalars(select(Task)), key=lambda task: task.number)
 
 
