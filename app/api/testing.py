@@ -7,8 +7,8 @@ from fastapi import APIRouter, Depends, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from sqlalchemy import select
 
-from app.api.depends import find_session, find_tester, get_db, templates
-from app.models import Screen, SusAnswer, Task, Tester, TestSession
+from app.api.depends import find_session, find_tester, get_db, get_tasks, templates
+from app.models import Screen, SusAnswer, Tester, TestSession
 from app.schemas import ClickIn, ClickOut, FinishIn, SessionIn, SusForm
 
 router = APIRouter(tags=['Прохождение теста'])
@@ -42,7 +42,7 @@ def get_plan(db, tester):
         screens[screen.name] = screen
 
     plan = []
-    for task in db.scalars(select(Task).order_by(Task.id)):
+    for task in get_tasks(db):
         screen = screens.get(task.screen_name)
         if screen is not None and screen.supports(task):
             plan.append((task, screen))

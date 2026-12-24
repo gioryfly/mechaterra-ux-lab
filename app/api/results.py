@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse, Response
 from sqlalchemy import select
 
-from app.api.depends import get_db, templates
+from app.api.depends import get_db, get_tasks, templates
 from app.models import ClickEvent, Screen, Task, Tester, TestSession
 from app.services.charts import draw_heatmaps, draw_success_chart
 from app.services.heatmap import HeatmapBuilder
@@ -22,7 +22,7 @@ Source = Literal['синтетика', 'сайт']
 def results_page(request: Request, group: Group = 'школьник', source: Source = 'синтетика',
                  task_id: str = 'T1', db=Depends(get_db)):
     results = Results.from_db(db).filter(group=group, source=source)
-    tasks = db.scalars(select(Task).order_by(Task.id)).all()
+    tasks = get_tasks(db)
     return templates.TemplateResponse(request=request, name='results.html', context={
         'rows': [metric.compare(results) for metric in ALL_METRICS],
         'interval': results.success_interval(),
@@ -34,7 +34,7 @@ def results_page(request: Request, group: Group = 'школьник', source: So
 @router.get('/success.png')
 def success_chart(group: Group = 'школьник', source: Source = 'синтетика', db=Depends(get_db)):
     results = Results.from_db(db).filter(group=group, source=source)
-    tasks = db.scalars(select(Task).order_by(Task.id)).all()
+    tasks = get_tasks(db)
     return Response(draw_success_chart(results, tasks), media_type='image/png')
 
 

@@ -7,6 +7,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from app.api.depends import templates
 from app.api.pages import router as pages_router
 from app.api.results import router as results_router
+from app.api.screens import router as screens_router
 from app.api.testing import router as testing_router
 from app.services.loader import create_database
 
@@ -17,6 +18,7 @@ app.mount('/static', StaticFiles(directory='static'), name='static')
 app.include_router(pages_router)
 app.include_router(testing_router)
 app.include_router(results_router)
+app.include_router(screens_router)
 
 
 @app.exception_handler(StarletteHTTPException)

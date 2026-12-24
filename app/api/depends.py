@@ -2,7 +2,9 @@
 from fastapi import Depends, HTTPException
 from fastapi.templating import Jinja2Templates
 
-from app.models import Session, Tester, TestSession
+from sqlalchemy import select
+
+from app.models import Session, Task, Tester, TestSession
 
 templates = Jinja2Templates(directory='templates')
 
@@ -14,6 +16,11 @@ def get_db():
         yield db
     finally:
         db.close()
+
+
+def get_tasks(db):
+    """Все задания по порядку номеров."""
+    return sorted(db.scalars(select(Task)), key=lambda task: task.number)
 
 
 def find_tester(tester_id: str, db=Depends(get_db)):
